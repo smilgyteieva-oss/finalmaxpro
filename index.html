@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Avataro Kūrimo Procesas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        /* --- PAGRINDINIAI NUSTATYMAI --- */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --black: #1A1A1A;
+            --white: #FFFFFF;
+            --bg-top: #87CEEB; 
+            --bg-bottom: #4A9FD4;
+            --card-1: #FFD166; 
+            --card-2: #EF476F; 
+            --card-3: #06D6A0; 
+            --card-4: #118AB2; 
+            --card-5: #8338EC; 
+            --chat-bg: #FFF8E7;
+        }
+
+        body {
+            font-family: 'Comic Neue', cursive;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            min-height: 100vh;
+            color: var(--black);
+            overflow-x: hidden;
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ctext y='24' font-size='24'%3E💻%3C/text%3E%3C/svg%3E") 16 16, auto;
+        }
+
+        /* --- FONO ANIMACIJOS --- */
+        .bg-icons {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+        }
+        .floating-icon {
+            position: absolute; bottom: -50px; font-size: 2rem; opacity: 0.3; animation: rise 15s infinite linear;
+        }
+        @keyframes rise {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative; z-index: 10; max-width: 1100px; margin: 0 auto; padding: 40px 20px;
+        }
+
+        header { text-align: center; margin-bottom: 40px; animation: floatDown 1s ease-out; }
+        @keyframes floatDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        h1 {
+            font-family: 'Bangers', cursive; font-size: clamp(3rem, 8vw, 5rem); color: var(--white);
+            letter-spacing: 2px; text-shadow: 4px 4px 0 var(--black), -2px -2px 0 var(--black), 2px -2px 0 var(--black), -2px 2px 0 var(--black);
+            line-height: 1.1; margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-family: 'Fredoka One', cursive; font-size: 1.2rem; background: var(--card-1);
+            display: inline-block; padding: 8px 20px; border: 4px solid var(--black);
+            border-radius: 20px; box-shadow: 4px 4px 0 var(--black); transform: rotate(-2deg);
+        }
+
+        /* --- VIDEO SEKCIJA --- */
+        .video-section {
+            background: var(--white); border: 6px solid var(--black); border-radius: 24px;
+            padding: 20px; box-shadow: 10px 10px 0 var(--black); margin-bottom: 60px;
+            text-align: center; transition: transform 0.3s;
+        }
+        .video-placeholder {
+            width: 100%; background: var(--black); border: 4px solid var(--black);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .video-placeholder video { width: 100%; max-height: 75vh; object-fit: contain; border-radius: 8px; }
+
+        /* --- ŽINGSNIŲ TINKLELIS --- */
+        .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 60px; }
+
+        .card {
+            border: 5px solid var(--black); border-radius: 20px; padding: 25px;
+            box-shadow: 8px 8px 0 var(--black); position: relative;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex; flex-direction: column; cursor: pointer;
+        }
+        .card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 12px 12px 0 var(--black); }
+
+        .card-number {
+            position: absolute; top: -20px; right: -20px; width: 50px; height: 50px;
+            background: var(--white); border: 4px solid var(--black); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Bangers', cursive; font-size: 1.8rem; color: var(--black);
+            box-shadow: 4px 4px 0 var(--black); z-index: 2;
+        }
+
+        .card h2 { font-family: 'Bangers', cursive; font-size: 2rem; margin-bottom: 10px; letter-spacing: 1px; }
+        .card p { font-size: 1.1rem; font-weight: 400; line-height: 1.4; margin-bottom: 15px; flex-grow: 1; }
+
+        .card-img-wrap {
+            width: 100%; height: 200px; border: 3px solid var(--black); border-radius: 12px;
+            overflow: hidden; background: #FFFFFF; color: #1A1A1A; display: flex;
+            align-items: center; justify-content: center;
+        }
+        .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+        .step-1 { background: var(--card-1); }
+        .step-2 { background: var(--card-2); color: white; }
+        .step-3 { background: var(--card-3); }
+        .step-4 { background: var(--card-4); color: white; }
+        .step-5 { background: var(--card-5); color: white; }
+
+        /* --- MODALAI (IŠŠOKANTYS LANGAI) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); z-index: 1000;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-box {
+            background: var(--white); border: 6px solid var(--black); border-radius: 20px;
+            width: 90%; max-width: 600px; padding: 30px; box-shadow: 12px 12px 0 var(--black);
+            transform: scale(0.8) translateY(50px); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative; color: var(--black);
+        }
+        .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
+        .modal-close {
+            position: absolute; top: -20px; right: -20px; width: 50px; height: 50px;
+            background: var(--card-2); color: white; border: 4px solid var(--black);
+            border-radius: 50%; font-family: 'Bangers', cursive; font-size: 1.5rem;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            box-shadow: 4px 4px 0 var(--black); transition: transform 0.2s;
+        }
+        .modal-close:hover { transform: scale(1.1) rotate(10deg); }
+        .modal-title { font-family: 'Bangers', cursive; font-size: 2.5rem; margin-bottom: 15px; letter-spacing: 1px; }
+        .modal-text { font-size: 1.2rem; font-weight: 700; line-height: 1.5; }
+
+        /* --- POKALBIŲ SEKCIJA --- */
+        .chat-section {
+            background: var(--chat-bg); border: 6px solid var(--black); border-radius: 24px;
+            box-shadow: 10px 10px 0 var(--black); overflow: hidden; display: flex; flex-direction: column;
+        }
+        .chat-header { background: var(--black); color: var(--card-1); padding: 15px 20px; font-family: 'Bangers', cursive; font-size: 1.8rem; display: flex; align-items: center; gap: 10px; }
+        .chat-box { height: 300px; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .msg {
+            max-width: 80%; padding: 12px 18px; border: 3px solid var(--black); border-radius: 20px;
+            font-weight: 700; font-size: 1.1rem; box-shadow: 3px 3px 0 var(--black); animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .msg-bot { background: var(--card-3); align-self: flex-start; border-bottom-left-radius: 0; }
+        .msg-user { background: var(--card-1); align-self: flex-end; border-bottom-right-radius: 0; }
+        .chat-input-area { display: flex; padding: 15px; background: rgba(0,0,0,0.05); border-top: 4px solid var(--black); gap: 10px; }
+        .chat-input-area input { flex: 1; padding: 12px 20px; font-family: 'Comic Neue', cursive; font-weight: 700; font-size: 1.1rem; border: 4px solid var(--black); border-radius: 30px; outline: none; }
+        .chat-input-area button { background: var(--card-2); color: white; font-family: 'Bangers', cursive; font-size: 1.4rem; padding: 10px 30px; border: 4px solid var(--black); border-radius: 30px; cursor: pointer; box-shadow: 4px 4px 0 var(--black); }
+
+        .click-effect { position: fixed; pointer-events: none; font-size: 24px; z-index: 999; animation: fadeUp 1s forwards ease-out; }
+        @keyframes fadeUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-30px) scale(1.5) rotate(20deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div class="bg-icons" id="bgIcons"></div>
+
+<div class="container">
+    <header>
+        <h1>AI PROJEKTO ANATOMIJA 🤖</h1>
+        <div class="subtitle">Nuo idėjos iki veikiančio kodo 🚀</div>
+    </header>
+
+    <section class="video-section">
+        <div class="video-placeholder">
+            <video src="Avatar_Video.mp4" controls autoplay playsinline></video>
+        </div>
+    </section>
+
+    <section class="steps-grid">
+        <div class="card step-1" onclick="openModal(1)">
+            <div class="card-number">1</div>
+            <h2>🎨 Vizualas</h2>
+            <p>Naudojant Gemini AI vaizdų generavimo modelį, sukūriau pagrindinį personažą - avatarą, kuris interaktyviai pristatys šį projektą.</p>
+            <div class="card-img-wrap"><span style="font-size: 3.5rem;">🖼️</span></div>
+        </div>
+
+        <div class="card step-2" onclick="openModal(2)">
+            <div class="card-number">2</div>
+            <h2>🎙️ Garsas</h2>
+            <p>Padariau savo balso įrašą ir įkėliau jį į ElevenLabs platformą. Ten sukūriau savo balso kloną, kad sugeneruotas avataras kalbėtų natūraliu balsu.</p>
+            <div class="card-img-wrap"><span style="font-size: 3.5rem;">🔊</span></div>
+        </div>
+
+        <div class="card step-3" onclick="openModal(3)">
+            <div class="card-number">3</div>
+            <h2>🎬 Animacija</h2>
+            <p>Vaizdą ir garsą sujungiau HeyGen platformoje. Dirbtinis intelektas sinchronizavo lūpų bruožus ir kūno judesius pagal įrašą.</p>
+            <div class="card-img-wrap"><span style="font-size: 3.5rem;">✨</span></div>
+        </div>
+
+        <div class="card step-4" onclick="openModal(4)">
+            <div class="card-number">4</div>
+            <h2>💻 Kodavimas</h2>
+            <p>Pasitelkus Cursor redaktorių ir dirbtinį intelektą, nuo nulio parašiau šią HTML/CSS/JS svetainę, pritaikant modernų komiksų stilių.</p>
+            <div class="card-img-wrap"><span style="font-size: 3.5rem;">⌨️</span></div>
+        </div>
+
+        <div class="card step-5" onclick="openModal(5)">
+            <div class="card-number">5</div>
+            <h2>🌐 Publikavimas</h2>
+            <p>Galiausiai, visą kodą įkėliau į GitHub repozitoriją ir per GitHub Pages paviešinau svetainę internete, kad ją galėtumėte pamatyti Jūs, dėstytojau :)</p>
+            <div class="card-img-wrap"><span style="font-size: 3.5rem;">🚀</span></div>
+        </div>
+    </section>
+
+    <section class="chat-section">
+        <div class="chat-header">💬 Paklausk Avataro! (AI Integracija)</div>
+        <div class="chat-box" id="chatBox">
+            <div class="msg msg-bot">Sveiki! Aš esu šio studijų projekto AI gidas. Paklauskite manęs apie kūrimo procesą! 🎓</div>
+        </div>
+        <form class="chat-input-area" id="chatForm">
+            <input type="text" id="chatInput" placeholder="Jūsų klausimas..." required autocomplete="off">
+            <button type="submit">SIŲSTI</button>
+        </form>
+    </section>
+</div>
+
+<div class="modal-overlay" id="infoModal" onclick="closeModal(event)">
+    <div class="modal-box">
+        <div class="modal-close" onclick="closeModalBtn()">X</div>
+        <div class="modal-title" id="modalTitle">Antraštė</div>
+        <div class="modal-text" id="modalText">Aprašymas...</div>
+    </div>
+</div>
+
+<script>
+    // --- MODALŲ DUOMENYS ---
+    const modalData = {
+        1: { title: "🎨 Vizualo Kūrimas", text: "Naudojau Gemini AI modelį. Pateikiau jam detalią užklausą (prompt), aprašiau edukatorės išvaizdą ir norimą 3D animacijos stilių. Sugeneruotą vaizdą panaudojau kaip pagrindą HeyGen animacijai." },
+        2: { title: "🎙️ Garso Klonuoklis", text: "ElevenLabs platformoje įkėliau savo balso pavyzdį. AI išanalizavo tembrą ir sukūrė skaitmeninį kloną, kuris dabar gali perskaityti bet kokį mano tekstą išlaikydamas mano intonacijas." },
+        3: { title: "🎬 Animacijos Sinchronizacija", text: "HeyGen platformoje sujungiau Gemini vaizdą ir ElevenLabs garsą. Dirbtinis intelektas automatiškai sinchronizavo lūpų judesius su tariamais žodžiais." },
+        4: { title: "💻 Kodavimas su Cursor", text: "Svetainė sukurta naudojant Cursor AI redaktorių. Pasirinktas Neo-brutalism stilius su ryškiomis spalvomis ir storais rėmeliais. Naudotas HTML5, CSS kintamieji ir JavaScript." },
+        5: { title: "🌐 GitHub Publikavimas", text: "Failai įkelti į GitHub repozitoriją. Per GitHub Pages nustatymus projektas paverstas vieša svetaine, pasiekiama visiems per interneto naršyklę." }
+    };
+
+    function openModal(step) {
+        document.getElementById('modalTitle').textContent = modalData[step].title;
+        document.getElementById('modalText').textContent = modalData[step].text;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    function closeModalBtn() { document.getElementById('infoModal').classList.remove('active'); }
+    function closeModal(e) { if (e.target.id === 'infoModal') closeModalBtn(); }
+
+    // --- N8N INTEGRACIJA (Production URL) ---
+    const N8N_WEBHOOK_URL = "https://ievasmi.app.n8n.cloud/webhook/2babe13f-1f76-4ec6-b945-51a56029cf07"; 
+
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatBox = document.getElementById('chatBox');
+
+    chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        appendMessage(text, 'msg-user');
+        chatInput.value = '';
+        const tid = 't-' + Date.now();
+        appendMessage('Galvoja... 🤔', 'msg-bot', tid);
+
+        try {
+            const res = await fetch(N8N_WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chatInput: text })
+            });
+            const data = await res.json();
+            document.getElementById(tid).remove();
+            appendMessage(data.atsakymas || data.output || "Atsiprašau, įvyko klaida.", 'msg-bot');
+        } catch (err) {
+            document.getElementById(tid).remove();
+            appendMessage('Nepavyko susisiekti su AI. Patikrinkite n8n CORS nustatymus!', 'msg-bot');
+        }
+    });
+
+    function appendMessage(t, c, id) {
+        const d = document.createElement('div');
+        d.className = `msg ${c}`; d.textContent = t;
+        if(id) d.id = id;
+        chatBox.appendChild(d); chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // --- ANIMACIJOS ---
+    const iconsCont = document.getElementById('bgIcons');
+    const icons = ['🤖', '💻', '✨', '🚀', '💡', '🎨', '🎙️'];
+    for (let i = 0; i < 15; i++) {
+        let n = document.createElement('div'); n.className = 'floating-icon';
+        n.textContent = icons[Math.floor(Math.random()*icons.length)];
+        n.style.left = Math.random()*100+'vw';
+        n.style.animationDuration = (10+Math.random()*10)+'s';
+        n.style.animationDelay = Math.random()*5+'s';
+        iconsCont.appendChild(n);
+    }
+
+    document.addEventListener('click', (e) => {
+        if(e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+        const effect = document.createElement('div');
+        effect.className = 'click-effect';
+        effect.textContent = ['✨', '⚡', '💻', '🔥'][Math.floor(Math.random() * 4)];
+        effect.style.left = (e.clientX - 10) + 'px';
+        effect.style.top = (e.clientY - 10) + 'px';
+        document.body.appendChild(effect);
+        setTimeout(() => effect.remove(), 1000);
+    });
+</script>
+</body>
+</html>
